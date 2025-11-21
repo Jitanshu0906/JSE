@@ -1,0 +1,124 @@
+ ✅ **Perfect Replit Prompt for JIGYASA – Indian Search Engine (UI Generation)**
+
+Copy–paste the full prompt into Replit AI:
+
+---
+
+## **🚀 Prompt to Generate JIGYASA Search Engine UI**
+
+**You are an expert full-stack developer who specialises in creating modern, futuristic, India-inspired UIs.
+Create a complete, production-ready front-end UI for an Indian Search Engine named “JIGYASA”.
+The design must feel modern, techy, and proudly Indian.**
+
+### **📌 Required Tech Stack**
+
+* HTML5
+* TailwindCSS
+* JavaScript (Vanilla)
+* Responsive (Mobile–Tablet–Desktop)
+* Smooth animations
+
+---
+
+## **🎨 UI Style Guidelines (Very Important)**
+
+* Modern minimal UI
+* Futuristic neon accents (Blue + Saffron subtle blend)
+* Slight Indian cultural touch (colors, motifs, fonts, icons)
+* Smooth glassmorphism, blur & glow effects
+* Rounded cards, animated transitions
+* Microsoft Edge–style news layout
+* Google + Bing–inspired search experience
+
+---
+
+## **🧩 Must Include These Core Features**
+
+### **1. Central Search Box Section**
+
+* Large centered search bar
+* Search suggestions dropdown
+* Voice search button (mic icon)
+* Image search icon
+* Search button with animation
+* Logo “JIGYASA” with India-inspired typography
+
+---
+
+### **2. Top Navigation Bar**
+
+* Logo (left)
+* Links: Home | News | Weather | About
+* Dark mode toggle (smooth animation)
+
+---
+
+### **3. Dynamic Weather Widget**
+
+* Automatically detects user's location (HTML Geolocation JS)
+* Shows temp, city, and weather icon
+* Small card on the top right
+* Glassmorphism look
+
+---
+
+### **4. Auto-Scrolling News Section**
+
+* Horizontally scrolling cards
+* Style similar to Microsoft Edge / Flipboard
+* Cards include:
+
+  * Image
+  * Headline
+  * Short description
+* Scroll animation + pause on hover
+
+---
+
+### **5. Footer Section**
+
+* “Made in India 🇮🇳” with tricolor underline effect
+* Copyright
+* Social links (icons)
+
+---
+
+### **6. Must Include JavaScript Interactions**
+
+* Search bar animations + suggestions
+* Voice search (use Web Speech API)
+* Location-based weather (Open-Meteo API or dummy)
+* Auto-scroll news cards
+* Smooth dark mode toggle (store in localStorage)
+
+---
+
+## **📱 Mobile + Tablet Requirements**
+
+* Responsive design
+* Search bar and logo center-aligned
+* News becomes vertical scrolling
+* Weather widget becomes smaller
+
+---
+
+## **📂 Project Output Requirements**
+
+**Generate all front-end files:**
+
+* `index.html`
+* `styles.css` (or Tailwind inline CDN)
+* `script.js`
+* Include placeholder APIs and dummy data where required.
+
+---
+
+## **✨ Final Deliverable**
+
+Produce clean, well-commented code with:
+
+* Beautiful modern design
+* Indian + tech + futuristic theme
+* Fully working UI
+* Fully responsive
+* Ready to deploy on Replit

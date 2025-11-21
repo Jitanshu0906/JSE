@@ -1,0 +1,175 @@
+🚀 **Perfect Backend + API Integration Prompt for JIGYASA (Replit AI)**
+
+Use this after the UI prompt.
+
+Copy–paste directly into Replit AI:
+
+---
+
+## **🧠 Prompt: Build Complete Backend + API Features for JIGYASA Search Engine**
+
+**You are an expert backend engineer and API integrator.
+Create the complete backend functionality for my Indian Search Engine called “JIGYASA”.
+It must be fast, secure, scalable, and ready for production.**
+
+---
+
+# ✅ **Tech Stack Requirement**
+
+* Node.js + Express
+* API Routing
+* CORS enabled
+* Environment variables (`.env`) for keys
+* Modular folder structure
+* Axios or fetch for internal API calls
+* JSON responses
+
+---
+
+# 🔥 **Core Functionalities to Build**
+
+---
+
+## **1. Search Engine Backend (Dummy + Real Combined)**
+
+Create a `/search?q=` route that:
+✔ Accepts search query
+✔ Returns structured JSON results
+✔ For now → use dummy results + Wikipedia API + DuckDuckGo Instant API
+✔ Include title, snippet, URL, image, metadata
+✔ Support filters (web, images, news)
+
+---
+
+## **2. Voice Search Processing**
+
+Create a `/voice` endpoint that:
+✔ Accepts audio blob
+✔ Uses browser Web Speech API (client-side) — fallback text output
+✔ Server returns final text transcript
+
+---
+
+## **3. Location-Based Weather API**
+
+Create `/weather?lat=&lon=`
+Use Open-Meteo or WeatherAPI
+Return:
+
+* Temperature
+* City
+* Condition
+* Icon URL
+
+---
+
+## **4. Auto News Feed Backend**
+
+Create `/news` route:
+✔ Use NewsAPI (if API key provided)
+OR
+✔ Create 20 dummy news items with:
+
+* image
+* headline
+* short text
+* category
+* timestamp
+
+Format like Microsoft Edge-style cards.
+
+---
+
+## **5. Trending Searches API**
+
+Route: `/trending`
+Returns top 10 trending topics (hardcoded or dynamic).
+
+---
+
+## **6. Suggestions API**
+
+Route: `/suggest?q=`
+Returns keyword suggestions (Google Suggest style):
+✔ Predefined set
+✔ Fuzzy search
+✔ Always return 10 best matches
+
+---
+
+## **7. Dark Mode Preference API**
+
+Routes:
+
+* GET `/mode` → current
+* POST `/mode` → update
+
+Store locally in JSON file or in-memory DB.
+
+---
+
+## **8. Logging + Analytics**
+
+Add middleware:
+✔ Record IP
+✔ Device
+✔ Timestamp
+✔ Query terms (for trending data)
+
+Use a simple local `logs.json`.
+
+---
+
+# 🗂 **Backend Folder Structure (Generate This Automatically)**
+
+```
+/backend
+   /routes
+      search.js
+      news.js
+      weather.js
+      trending.js
+      suggestions.js
+      voice.js
+      mode.js
+   /utils
+      fetcher.js
+      logger.js
+   /data
+      trending.json
+      suggestions.json
+      logs.json
+   server.js
+   package.json
+   .env.example
+```
+
+---
+
+# 🔐 **Security Requirements**
+
+* Sanitize query inputs
+* Enable rate limiting
+* Enable CORS for frontend
+* Hide API keys with `.env`
+* No sensitive logging
+* Handle errors properly: 400, 404, 500
+
+---
+
+# 🚀 **Final Output Expectations**
+
+Generate:
+✔ `server.js` with all routes connected
+✔ All route files fully coded
+✔ Working hardcoded + API-based search responses
+✔ JSON format responses
+✔ Comments for developers
+✔ API documentation block in `README.md`
+✔ Ready-to-run Replit backend project
+
+---
+
+# ⚡ Deliverable
+
+**Provide the complete backend code, all files, and instructions for running on Replit.**

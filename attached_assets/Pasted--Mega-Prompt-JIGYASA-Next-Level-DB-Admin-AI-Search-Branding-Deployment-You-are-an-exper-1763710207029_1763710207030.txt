@@ -1,0 +1,279 @@
+✅ Mega Prompt — JIGYASA: Next-Level — DB, Admin, AI Search, Branding, Deployment
+
+**You are an expert full-stack architect and DevOps engineer. Build a production ready “next-level” version of the JIGYASA search engine with the following features and deliverables. Prioritize modular, secure, and well-documented code. Produce runnable projects and clear README run steps for Replit.**
+
+---
+
+## 1) High-level goals
+
+* Persist search data, logs, users, preferences, and trending topics in a DB.
+* Add an Admin Panel (React + Tailwind + shadcn/ui) for content, trending, logs, and user management.
+* Build AI-powered semantic search with embeddings + vector store supporting approximate nearest neighbor (ANN).
+* Provide analytics, rate limiting, and role-based access control (RBAC).
+* Provide CI/CD/deploy instructions for Replit and optional docker/Vercel.
+* Produce brand assets prompts for logo and favicon (India + techy + saffron/blue).
+* Keep everything configurable via `.env` and include `.env.example`.
+
+---
+
+## 2) Tech stack (recommended)
+
+* Backend: Node.js (18+) + Express + TypeScript (recommended)
+* DB: MongoDB (Atlas) OR PostgreSQL (Supabase/Postgres). Use MongoDB for document flexibility; provide both schema examples.
+* Vector DB: Weaviate / Milvus / Pinecone or lightweight open-source alternative: **pgvector** (if Postgres) or **Weaviate** (hosted). If the user prefers local, include `faiss` stub or `annoy` fallback.
+* Embeddings: OpenAI embeddings or local LLM embeddings (if user supplies API key). Abstract with `embeddingsAdapter`.
+* Frontend: React + Vite + TypeScript + TailwindCSS + shadcn/ui + lucide-react icons
+* Admin UI: React Admin or custom dashboard (prefer custom with shadcn)
+* Auth: JWT + refresh tokens (simple local JWT for MVP) and Role field in user doc
+* Search: Hybrid — traditional web-like results + semantic reranking using embeddings
+* Analytics: local `analytics` collection + simple dashboard
+* DevOps: Dockerfile, docker-compose with services (api, frontend, vectordb optional), Replit run commands
+* Testing: Jest for backend unit tests (optional)
+
+---
+
+## 3) Folder structure (generate automatically)
+
+```
+/jigyasa
+  /backend
+    /src
+      /routes
+      /controllers
+      /services
+      /models
+      /utils
+      /vector
+      server.ts
+    package.json
+    tsconfig.json
+    Dockerfile
+    docker-compose.yml
+    .env.example
+    README.md
+  /frontend
+    /src
+      /pages
+      /components
+      /lib
+      /hooks
+      /admin
+    package.json
+    vite.config.ts
+    Dockerfile
+    README.md
+  /branding
+    prompts.md
+    assets/ (placeholder)
+  /docs
+    architecture.md
+    api-spec.md
+```
+
+---
+
+## 4) Backend requirements (detailed)
+
+**APIs to create (TypeScript + Express style):**
+
+* `POST /api/auth/register` — register user (role: user | admin). Hash passwords with bcrypt.
+* `POST /api/auth/login` — returns `{ accessToken, refreshToken }`.
+* `POST /api/auth/refresh` — refresh JWT.
+* `GET /api/search?q=&type=&page=&limit=` — main hybrid search
+
+  * Steps: run keyword search (dummy + external APIs) → generate embedding for query → vector store nearest neighbors → combine & rerank → return unified results with `score_details`.
+* `POST /api/index` — admin only: index a document/url into vector DB.
+* `GET /api/news` — news feed (integrates NewsAPI if key present, else fallback dummy).
+* `GET /api/weather?lat=&lon=` — weather provider wrap.
+* `GET /api/trending` — returns trending topics from DB.
+* `POST /api/suggest?q=` — autocomplete suggestions.
+* `POST /api/analytics/event` — logs events (searches, clicks).
+* `GET /api/admin/logs` — admin only logs + filters.
+* `GET /api/admin/stats` — admin analytics summary.
+* `POST /api/settings/mode` — update dark mode pref (store per user).
+
+**Vector and Embeddings abstraction**
+
+* `services/embeddings.ts` — wrapper that can call OpenAI or a local provider. Expose `embed(text): number[]`.
+* `services/vector.ts` — wrapper for chosen vector db with methods `upsert(id, vector, metadata)`, `query(vector, k, filter)`.
+
+**Security**
+
+* Input sanitization (express-validator or zod)
+* Rate limiting (express-rate-limit)
+* Helmet, CORS, compression
+* Log only non-sensitive metadata
+* Store secrets in `.env`
+
+**Example `.env.example`**
+
+```
+PORT=4000
+MONGO_URI=
+POSTGRES_URL=
+OPENAI_API_KEY=
+PINECONE_API_KEY=
+VECTOR_DB=pgvector|pinecone|weaviate
+JWT_SECRET=
+JWT_EXPIRES_IN=15m
+JWT_REFRESH_EXPIRES=7d
+NEWSAPI_KEY=
+WEATHER_API_KEY=
+```
+
+---
+
+## 5) Admin Panel (frontend)
+
+**Pages**
+
+* Login
+* Dashboard (visits, searches, top queries)
+* Content -> News Items -> Create / Edit (admin can create dummy news)
+* Trending -> Manage trending topics
+* Logs -> Filter by date, query, IP
+* User Management -> list users, roles, disable
+* Indexing UI -> paste url/text to index into vector DB with metadata
+
+**Features**
+
+* RBAC middleware on frontend
+* Realtime updates via polling or SSE for analytics
+* Export logs as CSV
+* Visual charts (recharts) for analytics (visits / searches / top queries)
+
+**Design**
+
+* Use Tailwind + shadcn/ui components
+* Use tricolor accent (saffron blue white) in header, subtle patterns from Indian textile motifs
+* Dark mode toggle (persist per user via API)
+* Mobile responsive
+
+---
+
+## 6) AI-powered semantic search design details
+
+**Flow**
+
+1. User query → normalize & clean
+2. Fast filter with BM25 (if Postgres full-text) OR keyword matching on scraped sources
+3. Create embedding for query (OpenAI or local)
+4. Query vector DB for top N semantic matches
+5. Re-rank candidates using a lightweight scoring function: `α * semanticScore + β * lexicalScore + γ * freshness + δ * clickThrough`
+6. Return results with `explain` object showing blended scores
+
+**Indexing pipeline**
+
+* Scraper + normalizer
+* Text chunking (max tokens)
+* Create embeddings per chunk
+* Upsert into vector DB with metadata `{url, title, source, publishedAt}`
+
+**Fallback when no API keys**
+
+* Provide local dummy embedding by hashing text to pseudo-vector to enable development.
+
+---
+
+## 7) Vector DB options + quick config
+
+* **pgvector (Postgres)** — easiest for Replit/Supabase. Provide SQL migration example to create `embeddings` table with `vector` column using `vector` extension.
+* **Pinecone** — cloud vector DB. Include env vars and adapter example.
+* **Weaviate** — another option; include adapter stub.
+
+Provide code example for a pgvector query (psuedocode):
+
+```ts
+const res = await db.query(
+  `SELECT id, metadata, (vector <=> $1) AS distance FROM embeddings ORDER BY distance LIMIT $2;`,
+  [pgvectorQuery, k]
+);
+```
+
+---
+
+## 8) Branding & Logo prompts
+
+Include a `branding/prompts.md` containing multiple AI image generator prompts for logos, icons, and app splash:
+
+**Logo prompt (primary):**
+
+```
+Design a modern techy logo for "JIGYASA" — an Indian search engine. Style: minimal, futuristic, and proudly Indian. Palette: deep sapphire blue, saffron accent, white. Elements: stylized magnifying glass + subtle Bharat Mata motif (abstract wave or lotus), clean sans-serif wordmark for "JIGYASA". Variants: horizontal, stacked, icon-only for favicon. Deliver PNG (transparent), SVG, and 512x512 app icon.
+```
+
+**Favicon prompt (simple):**
+
+```
+Create a 512x512 icon: saffron dot center, blue circular ring, subtle lotus petal geometry — simple, high contrast.
+```
+
+(Keep more variations in the file.)
+
+---
+
+## 9) Deployment & CI/CD
+
+**Replit**
+
+* Provide `replit.nix` or Replit run command to start both frontend & backend: `concurrently "npm run dev --workspace backend" "npm run dev --workspace frontend"`
+* Use environment secrets on Replit (OPENAI_API_KEY, MONGO_URI, ...)
+
+**Docker**
+
+* Provide Dockerfile for backend and frontend + docker-compose.yml with optional vector db service (weaviate or pgvector Postgres image).
+* Provide `Dockerfile` minimal and `docker-compose.yml` showing services: api, frontend, postgres (with pgvector), weaviate (optional), redis (optional).
+
+**Vercel / Render**
+
+* Provide guidance for deploying frontend to Vercel and API to Render/Heroku with environment variables.
+
+**CI**
+
+* Provide GitHub Actions workflow snippet for `push` to main: run tests, build images, and auto deploy to Replit/Render (notes on secrets).
+
+---
+
+## 10) Documentation & README
+
+Auto-generate clear READMEs for frontend and backend with:
+
+* Setup steps (install, env, run)
+* How to switch vector DB
+* Admin credentials seed
+* Troubleshooting
+* API spec and sample curl examples
+* Data privacy notes and GDPR basics
+
+---
+
+## 11) Extras (nice to have)
+
+* Browser extension stub (search from browser)
+* Offline mode caching with service worker
+* PWA manifest + install prompt
+* Mobile app scaffold (React Native / Expo) stub
+
+---
+
+## 12) Deliverables (explicit)
+
+When generating code, include:
+
+* Full backend TypeScript source with all routes listed above and working adapters for at least one vector DB (pgvector) and embeddings (OpenAI).
+* Full frontend React app with Search page and Admin panel components.
+* Dockerfiles + docker-compose
+* `branding/prompts.md`
+* `docs/architecture.md`
+* `README`s and run commands for Replit
+* `.env.example`
+
+---
+
+## 13) Developer instructions for Replit AI
+
+* Generate backend first, then frontend (linking `API_BASE_URL` env).
+* If Replit cannot run all services at once, provide step-by-step run commands.
+* If external API keys are missing, include explicit fallback/dummy behavior.
+
+
