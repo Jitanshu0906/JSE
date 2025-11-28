@@ -1,6 +1,6 @@
-export default {
+module.exports = (ctx) => ({
   plugins: {
     tailwindcss: {},
     autoprefixer: {},
   },
-}
+})

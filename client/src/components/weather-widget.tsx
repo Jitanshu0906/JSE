@@ -28,6 +28,13 @@ export function WeatherWidget() {
 
   const { data: weather, isLoading } = useQuery<WeatherData>({
     queryKey: ["/api/weather", coords?.lat, coords?.lon],
+    queryFn: async () => {
+      const response = await fetch(`/api/weather?lat=${coords!.lat}&lon=${coords!.lon}`);
+      if (!response.ok) {
+        throw new Error("Failed to fetch weather");
+      }
+      return response.json();
+    },
     enabled: coords !== null,
   });
 

@@ -240,12 +240,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const clientIp = req.ip || req.socket.remoteAddress || "unknown";
 
       try {
-        const [duckDuckGoResults, wikipediaResults] = await Promise.all([
+        const [duckDuckGoResults] = await Promise.all([
           searchDuckDuckGo(searchQuery),
-          searchWikipedia(searchQuery),
         ]);
 
-        const allResults = [...duckDuckGoResults, ...wikipediaResults];
+        const allResults = [...duckDuckGoResults];
 
         await storage.addSearchLog(searchQuery, allResults.length, clientIp);
 
@@ -290,7 +289,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
               longitude: lon,
               current_weather: true,
             },
-            timeout: 5000,
+            timeout: 10000,
           }
         );
 
@@ -302,16 +301,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         let city = "Unknown Location";
         try {
           const geocodingResponse = await axios.get(
-            `https://geocoding-api.open-meteo.com/v1/reverse`,
+            `https://nominatim.openstreetmap.org/reverse`,
             {
               params: {
-                latitude: lat,
-                longitude: lon,
+                format: "json",
+                lat: lat,
+                lon: lon,
+                zoom: 10,
               },
               timeout: 5000,
             }
           );
-          city = geocodingResponse.data?.results?.[0]?.name || "Unknown Location";
+          city = geocodingResponse.data?.display_name?.split(',')[0] || geocodingResponse.data?.name || "Unknown Location";
         } catch (geocodeError) {
           console.error("Geocoding error:", geocodeError);
         }
