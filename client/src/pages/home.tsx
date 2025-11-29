@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLocation } from "wouter";
 import { SearchBar } from "@/components/search-bar";
 import { WeatherWidget } from "@/components/weather-widget";
 import { NewsSection } from "@/components/news-section";
@@ -8,15 +9,16 @@ import { Sparkles } from "lucide-react";
 
 export default function Home() {
   const [searchQuery, setSearchQuery] = useState("");
+  const [, setLocation] = useLocation();
 
   const handleSearch = (query: string) => {
     setSearchQuery(query);
-    console.log("Searching for:", query);
+    setLocation(`/search/${encodeURIComponent(query)}`);
   };
 
   const handleTrendingClick = (query: string) => {
     setSearchQuery(query);
-    console.log("Trending topic clicked:", query);
+    setLocation(`/search/${encodeURIComponent(query)}`);
   };
 
   return (

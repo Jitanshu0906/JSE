@@ -138,6 +138,54 @@ const NEWS_DATA: NewsItem[] = [
   },
 ];
 
+async function searchBing(query: string): Promise<SearchResult[]> {
+  try {
+    // Note: Bing Search API requires a subscription key
+    // For production use, set BING_SEARCH_API_KEY environment variable
+    const apiKey = process.env.BING_SEARCH_API_KEY;
+
+    if (!apiKey) {
+      console.warn("BING_SEARCH_API_KEY not found, falling back to DuckDuckGo");
+      return searchDuckDuckGo(query);
+    }
+
+    const response = await axios.get(
+      `https://api.bing.microsoft.com/v7.0/search`,
+      {
+        params: {
+          q: query,
+          count: 10,
+          mkt: 'en-IN', // Indian market
+          safeSearch: 'Moderate'
+        },
+        headers: {
+          'Ocp-Apim-Subscription-Key': apiKey
+        },
+        timeout: 5000
+      }
+    );
+
+    const results: SearchResult[] = [];
+
+    if (response.data?.webPages?.value && Array.isArray(response.data.webPages.value)) {
+      response.data.webPages.value.slice(0, 8).forEach((result: any) => {
+        results.push({
+          title: result.name || query,
+          url: result.url,
+          snippet: result.snippet || result.displayUrl,
+          source: "bing" as const,
+        });
+      });
+    }
+
+    return results;
+  } catch (error) {
+    console.error("Bing Search API error:", error);
+    // Fallback to DuckDuckGo if Bing fails
+    return searchDuckDuckGo(query);
+  }
+}
+
 async function searchDuckDuckGo(query: string): Promise<SearchResult[]> {
   try {
     const response = await axios.get(
@@ -240,11 +288,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const clientIp = req.ip || req.socket.remoteAddress || "unknown";
 
       try {
-        const [duckDuckGoResults] = await Promise.all([
-          searchDuckDuckGo(searchQuery),
+        const [bingResults] = await Promise.all([
+          searchBing(searchQuery),
         ]);
 
-        const allResults = [...duckDuckGoResults];
+        const allResults = [...bingResults];
 
         await storage.addSearchLog(searchQuery, allResults.length, clientIp);
 
