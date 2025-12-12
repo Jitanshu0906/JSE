@@ -2,7 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { Card } from "./ui/card";
 import { Badge } from "./ui/badge";
 import { Skeleton } from "./ui/skeleton";
-import { ExternalLink } from "lucide-react";
+import { Button } from "./ui/button";
+import { ExternalLink, ChevronLeft, ChevronRight } from "lucide-react";
 import type { NewsItem } from "@shared/schema";
 import { useRef, useState } from "react";
 
@@ -13,6 +14,32 @@ export function NewsSection() {
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const [isPaused, setIsPaused] = useState(false);
+  const [currentIndex, setCurrentIndex] = useState(0);
+
+  const scrollLeft = () => {
+    if (scrollRef.current) {
+      const cardWidth = 336; // w-80 = 320px + gap-4 = 16px = 336px
+      const newIndex = Math.max(0, currentIndex - 1);
+      setCurrentIndex(newIndex);
+      scrollRef.current.scrollTo({
+        left: newIndex * cardWidth,
+        behavior: 'smooth'
+      });
+    }
+  };
+
+  const scrollRight = () => {
+    if (scrollRef.current) {
+      const cardWidth = 336; // w-80 = 320px + gap-4 = 16px = 336px
+      const maxIndex = news.length - Math.floor(scrollRef.current.clientWidth / cardWidth);
+      const newIndex = Math.min(maxIndex, currentIndex + 1);
+      setCurrentIndex(newIndex);
+      scrollRef.current.scrollTo({
+        left: newIndex * cardWidth,
+        behavior: 'smooth'
+      });
+    }
+  };
 
   if (isLoading) {
     return (
@@ -34,23 +61,41 @@ export function NewsSection() {
     );
   }
 
-  const duplicatedNews = [...news, ...news];
-
   return (
     <div className="py-8" data-testid="section-news">
-      <h2 className="text-2xl font-display font-bold mb-6 px-4" data-testid="text-news-title">Trending News</h2>
-      
+      <div className="flex items-center justify-between mb-6 px-4">
+        <h2 className="text-2xl font-display font-bold" data-testid="text-news-title">Trending News</h2>
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={scrollLeft}
+            disabled={currentIndex === 0}
+            className="rounded-full"
+            data-testid="button-scroll-left"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </Button>
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={scrollRight}
+            disabled={currentIndex >= news.length - 3}
+            className="rounded-full"
+            data-testid="button-scroll-right"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </Button>
+        </div>
+      </div>
+
       <div className="relative overflow-hidden">
         <div
           ref={scrollRef}
-          className="flex gap-4 px-4"
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
-          style={{
-            animation: isPaused ? "none" : "scroll-left 40s linear infinite",
-          }}
+          className="flex gap-4 px-4 overflow-x-auto scrollbar-hide"
+          style={{ scrollBehavior: 'smooth' }}
         >
-          {duplicatedNews.map((item, index) => (
+          {news.map((item, index) => (
             <a
               key={`${item.id}-${index}`}
               href={item.url}

@@ -68,16 +68,7 @@ export default function Home() {
             </div>
           </div>
 
-          {searchQuery && (
-            <div className="mt-8 p-6 bg-card rounded-lg border border-card-border" data-testid="card-search-results">
-              <h2 className="text-xl font-semibold mb-4" data-testid="text-search-query">
-                Search results for: <span className="text-primary">{searchQuery}</span>
-              </h2>
-              <p className="text-muted-foreground">
-                Search functionality will be connected in the integration phase.
-              </p>
-            </div>
-          )}
+
         </div>
 
         <div className="bg-gradient-to-b from-transparent to-muted/30">

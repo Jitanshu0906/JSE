@@ -12,6 +12,10 @@ import type {
   TrendingTopic,
   Suggestion,
 } from "@shared/schema";
+import { drizzle } from "drizzle-orm/node-postgres";
+import { Pool } from "pg";
+import { students } from "../shared/schema";
+import { eq, ilike } from "drizzle-orm";
 
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -271,6 +275,10 @@ async function searchWikipedia(query: string): Promise<SearchResult[]> {
   }
 }
 
+// create db client (if your app already has one, use that)
+const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+const db = drizzle(pool);
+
 export async function registerRoutes(app: Express): Promise<Server> {
   app.use(cors());
   app.use("/api/", limiter);
@@ -433,6 +441,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
     }
   );
+
+  app.get("/api/students", async (req, res) => {
+    try {
+      const stateQuery = (req.query.state as string) || '';
+      // case-insensitive search
+      const rows = await db
+        .select()
+        .from(students)
+        .where(ilike(students.state, `%${stateQuery}%`));
+
+      // If Drizzle returns different shape, adapt accordingly
+      res.json(rows);
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ error: 'Server error' });
+    }
+  });
 
   const httpServer = createServer(app);
 

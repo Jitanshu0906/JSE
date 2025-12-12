@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { pgTable, serial, text } from "drizzle-orm/pg-core";
 
 // Search result schema
 export const searchResultSchema = z.object({
@@ -72,3 +73,11 @@ export const searchLogSchema = z.object({
 });
 
 export type SearchLog = z.infer<typeof searchLogSchema>;
+
+// Students table schema
+export const students = pgTable("students", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  state: text("state").notNull(),
+  // Add other fields as needed
+});
